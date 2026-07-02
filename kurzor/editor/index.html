@@ -205,6 +205,8 @@
     <button id="btnExportDocx">Dokument DOCX</button>
     <button id="btnSaveJson" accesskey="s" title="Uložit JSON (klávesová zkratka S)">Uložit JSON</button>
     <button id="btnLoadJson" accesskey="o" title="Načíst JSON (klávesová zkratka O)">Načíst JSON</button>
+    <button id="btnClipCopy" title="Vložit projekt do schránky (Ctrl+Shift+S)">Projekt → schránka</button>
+    <button id="btnClipPaste" title="Načíst projekt ze schránky (Ctrl+Shift+O)">Schránka → projekt</button>
     <button id="btnMerge">Sloučit kurz</button>
     <input type="file" id="fileJson" accept=".course,.json,application/json" hidden>
     <input type="file" id="fileMerge" accept=".course,.json,application/json" hidden>
@@ -251,6 +253,15 @@
   </div>
 </dialog>
 
+<dialog id="dlgClip">
+  <h2 style="margin-top:0" id="clipTitle">Schránka</h2>
+  <p class="hint" id="clipHint"></p>
+  <textarea id="clipArea" rows="12" style="width:100%;font-family:var(--mono);font-size:.85rem" spellcheck="false"></textarea>
+  <div class="toolbar" style="margin-top:.8rem">
+    <button id="clipAction" class="primary">OK</button>
+    <button id="btnClipClose">Zavřít</button>
+  </div>
+</dialog>
 
 <dialog id="dlgQuiz">
   <div id="quizPrintArea" class="quiz-print"></div>
@@ -1119,7 +1130,7 @@ function doneCourse(){
 
 /* ===== EXPORT IMSCC ===== */
 async function exportImscc(){
-  const mode=askCriticMode();if(mode===null)return;CRITIC_MODE=mode;
+  CRITIC_MODE="render"; /* revize vždy zobrazeny */
   const _full=course;course=doneCourse();
   try{
     const files=[],resources=[],orgItems=[];
@@ -1163,7 +1174,7 @@ async function exportImscc(){
   }catch(e){status("Chyba při exportu .imscc: "+e.message,"err");}
   finally{course=_full;}
 }
-function htmlDoc(title,body){return `<!DOCTYPE html>\n<html lang="${escXml(course.lang)}"><head><meta charset="UTF-8"><title>${escXml(title)}</title></head>\n<body>\n${body}\n</body></html>`;}
+function htmlDoc(title,body){return `<!DOCTYPE html>\n<html lang="${escXml(course.lang)}"><head><meta charset="UTF-8"><title>${escXml(title)}</title>\n<style>ins{background:#d4fcbc;text-decoration:underline}del{background:#fdb8c0;text-decoration:line-through}mark{background:#fffacd}.cmt{background:#cfe0ff;border-radius:4px;padding:0 .3rem;font-style:italic}</style>\n</head>\n<body>\n${body}\n</body></html>`;}
 function imsManifest(orgItems,resources){
   let itemXml="";
   orgItems.forEach((sec,si)=>{
@@ -1218,7 +1229,7 @@ ${resXml}
 /* ===== EXPORT MBZ ===== */
 const NOW=Math.floor(Date.now()/1000);
 async function exportMbz(){
-  const mode=askCriticMode();if(mode===null)return;CRITIC_MODE=mode;
+  CRITIC_MODE="render"; /* revize vždy zobrazeny */
   const _full=course;course=doneCourse();
   try{
     const files=[],fileInv=[];let cmid=1000,ctxid=5000;const activities=[],allSections=[];
@@ -1488,14 +1499,21 @@ function dxInline(text,base){
   let last=0,m;
   function add(t,o){if(t)runs.push({t:t,o:Object.assign({},base,o||{})});}
   const mode=(typeof CRITIC_MODE!=="undefined")?CRITIC_MODE:"accept";
+  const track=(mode==="track");
   while((m=re.exec(text))!==null){
     if(m.index>last)add(text.slice(last,m.index),{});
     const tok=m[0];
-    if(tok.startsWith("{++")){var x=tok.slice(3,-3);if(mode==="accept")add(x,{});else if(mode==="reject"){}else add(x,{color:C.ins,u:true});}
-    else if(tok.startsWith("{--")){var x2=tok.slice(3,-3);if(mode==="accept"){}else if(mode==="reject")add(x2,{});else add(x2,{color:C.del,strike:true});}
-    else if(tok.startsWith("{~~")){var inner=tok.slice(3,-3),p=inner.split("~>");if(mode==="accept")add(p[1]||"",{});else if(mode==="reject")add(p[0],{});else{add(p[0],{color:C.del,strike:true});add(p[1]||"",{color:C.ins,u:true});}}
+    if(tok.startsWith("{++")){var x=tok.slice(3,-3);
+      if(track)add(x,{rev:"ins"});
+      else if(mode==="accept")add(x,{});else if(mode==="reject"){}else add(x,{color:C.ins,u:true});}
+    else if(tok.startsWith("{--")){var x2=tok.slice(3,-3);
+      if(track)add(x2,{rev:"del"});
+      else if(mode==="accept"){}else if(mode==="reject")add(x2,{});else add(x2,{color:C.del,strike:true});}
+    else if(tok.startsWith("{~~")){var inner=tok.slice(3,-3),p=inner.split("~>");
+      if(track){add(p[0],{rev:"del"});add(p[1]||"",{rev:"ins"});}
+      else if(mode==="accept")add(p[1]||"",{});else if(mode==="reject")add(p[0],{});else{add(p[0],{color:C.del,strike:true});add(p[1]||"",{color:C.ins,u:true});}}
     else if(tok.startsWith("{==")){var x3=tok.slice(3,-3);if(mode==="accept"||mode==="reject")add(x3,{});else add(x3,{shd:C.markBg});}
-    else if(tok.startsWith("{>>")){if(mode==="accept"||mode==="reject"){}else add(" [poznámka: "+tok.slice(3,-3).trim()+"] ",{color:C.cmt,i:true});}
+    else if(tok.startsWith("{>>")){if(mode==="accept"||mode==="reject"){}else add(" [poznámka: "+tok.slice(3,-3).trim()+"] ",{color:C.cmt,i:true,rev:track?"ins":undefined});}
     else if(tok.startsWith("![")){var im=tok.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);if(im)add("[obrázek: "+(im[1]||im[2])+"]",{i:true,color:C.muted});}
     else if(tok.startsWith("**"))add(tok.slice(2,-2),{b:true});
     else if(tok.startsWith("__"))add(tok.slice(2,-2),{b:true});
@@ -1509,7 +1527,20 @@ function dxInline(text,base){
   if(runs.length===0)add(text||"",{});
   return runs;
 }
-function dxRunsXml(runs){return runs.map(r=>dxRun(r.t,r.o)).join("");}
+let dxRevId=0;
+/* run s případnou revizí -> obalí do <w:ins>/<w:del> */
+function dxRun2(r){
+  const o=r.o||{};
+  if(o.rev==="ins"){
+    return '<w:ins w:id="'+(++dxRevId)+'" w:author="KURZor" w:date="2026-01-01T00:00:00Z">'+dxRun(r.t,o)+'</w:ins>';
+  }
+  if(o.rev==="del"){
+    /* smazaný text používá <w:delText> uvnitř <w:del> */
+    return '<w:del w:id="'+(++dxRevId)+'" w:author="KURZor" w:date="2026-01-01T00:00:00Z"><w:r>'+dxRpr(o)+'<w:delText xml:space="preserve">'+DXML.esc(r.t)+'</w:delText></w:r></w:del>';
+  }
+  return dxRun(r.t,o);
+}
+function dxRunsXml(runs){return runs.map(r=>dxRun2(r)).join("");}
 function dxPara(runsXml,opts){
   opts=opts||{};
   let p="";
@@ -1623,7 +1654,7 @@ function dxBadge(type){
   return dxPara(dxRun(" "+info.label.toUpperCase()+" ",{b:true,sz:16,color:info.ink,shd:info.bg}),{spaceAfter:120});
 }
 function exportDocx(){
-  const mode=askCriticMode();if(mode===null)return;CRITIC_MODE=mode;
+  CRITIC_MODE="track"; /* v DOCX vždy jako skutečné revize Wordu */
   const _full=course;course=doneCourse();
   dxImages=[];
   try{
@@ -1929,11 +1960,11 @@ function viewerRuntime(){
   function escHtml(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
   function escAttr(s){return escHtml(s).replace(/"/g,"&quot;");}
   function criticToHtml(text){var t=text;
-    t=t.replace(/\{~~([\s\S]*?)~&gt;([\s\S]*?)~~\}/g,function(m,o,n){return n;});
-    t=t.replace(/\{\+\+([\s\S]*?)\+\+\}/g,function(m,x){return x;});
-    t=t.replace(/\{--([\s\S]*?)--\}/g,function(){return "";});
-    t=t.replace(/\{==([\s\S]*?)==\}/g,function(m,x){return x;});
-    t=t.replace(/\{&gt;&gt;([\s\S]*?)&lt;&lt;\}/g,function(){return "";});
+    t=t.replace(/\{~~([\s\S]*?)~&gt;([\s\S]*?)~~\}/g,function(m,o,n){return '<del>'+o+'</del><ins>'+n+'</ins>';});
+    t=t.replace(/\{\+\+([\s\S]*?)\+\+\}/g,function(m,x){return '<ins>'+x+'</ins>';});
+    t=t.replace(/\{--([\s\S]*?)--\}/g,function(m,x){return '<del>'+x+'</del>';});
+    t=t.replace(/\{==([\s\S]*?)==\}/g,function(m,x){return '<mark>'+x+'</mark>';});
+    t=t.replace(/\{&gt;&gt;([\s\S]*?)&lt;&lt;\}/g,function(m,x){return '<span class="cmt" role="note" aria-label="Komentář: '+escAttr(x.trim())+'">💬 '+x.trim()+'</span>';});
     return t;}
   function vImg(fn){return (course.images||[]).filter(function(im){return im.filename===fn;})[0];}
   function vImgSrc(url){var m=String(url).match(/^img:(.+)$/);if(m){var im=vImg(m[1]);if(im&&im.dataB64)return "data:"+(im.mime||"image/png")+";base64,"+im.dataB64;return "";}return url;}
@@ -2294,17 +2325,87 @@ function saveJson(){
   download(enc.encode(JSON.stringify(payload,null,2)),slug(course.short)+".course","application/json");
   status("Projekt uložen do JSON (vč. "+versions.length+" verzí).");
 }
+function projectJsonText(){
+  const payload={course:JSON.parse(JSON.stringify(course,(k,v)=>k.startsWith("_")?undefined:v)),versions};
+  return JSON.stringify(payload,null,2);
+}
+/* načte projekt z textového JSONu; vrací true při úspěchu */
+function loadProjectFromText(text){
+  const obj=JSON.parse(text);
+  if(obj.course&&obj.course.sections){course=obj.course;versions=obj.versions||[];}
+  else if(obj.sections){course=obj;versions=[];}
+  else throw new Error("Neplatný projektový JSON.");
+  if(!course.notes)course.notes=[];
+  if(!course.images)course.images=[];
+  selectCourse();
+  return true;
+}
 function loadJson(file){
   const r=new FileReader();
   r.onload=()=>{try{
-    const obj=JSON.parse(r.result);
-    if(obj.course&&obj.course.sections){course=obj.course;versions=obj.versions||[];}
-    else if(obj.sections){course=obj;versions=[];}
-    else throw new Error("Neplatný projektový soubor.");
-    if(!course.notes)course.notes=[];
-    selectCourse();status("Projekt načten (verzí: "+versions.length+").");
+    loadProjectFromText(r.result);
+    status("Projekt načten (verzí: "+versions.length+").");
   }catch(e){status("Chyba při načítání: "+e.message,"err");}};
   r.readAsText(file);
+}
+/* ===== PROJEKT PŘES SCHRÁNKU ===== */
+function copyProjectToClipboard(){
+  const text=projectJsonText();
+  const ok=()=>status("Celý projekt zkopírován do schránky (JSON, vč. "+versions.length+" verzí).");
+  const fail=()=>{
+    // fallback: nabídneme textareu k ručnímu zkopírování
+    showClipboardDialog("copy",text);
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(ok).catch(fail);
+  }else{
+    // starší cesta přes execCommand
+    try{
+      const ta=el("textarea",{style:"position:absolute;left:-9999px"});ta.value=text;document.body.appendChild(ta);ta.select();
+      const done=document.execCommand("copy");ta.remove();
+      done?ok():fail();
+    }catch(e){fail();}
+  }
+}
+function pasteProjectFromClipboard(){
+  const apply=text=>{
+    try{loadProjectFromText(text);status("Projekt načten ze schránky (verzí: "+versions.length+").");}
+    catch(e){status("Chyba: "+e.message,"err");showClipboardDialog("paste","");}
+  };
+  if(navigator.clipboard&&navigator.clipboard.readText){
+    navigator.clipboard.readText().then(text=>{
+      if(text&&text.trim())apply(text);
+      else showClipboardDialog("paste","");
+    }).catch(()=>showClipboardDialog("paste",""));
+  }else{
+    showClipboardDialog("paste","");
+  }
+}
+/* fallback dialog: ruční vložení/kopírování přes textareu */
+function showClipboardDialog(mode,text){
+  const dlg=document.getElementById("dlgClip");
+  const ta=document.getElementById("clipArea");
+  const title=document.getElementById("clipTitle");
+  const hint=document.getElementById("clipHint");
+  const btnAction=document.getElementById("clipAction");
+  ta.value=text||"";
+  if(mode==="copy"){
+    title.textContent="Zkopírovat projekt ze schránky ručně";
+    hint.textContent="Automatické kopírování se nezdařilo. Označte celý text níže (Ctrl+A) a zkopírujte (Ctrl+C).";
+    btnAction.textContent="Označit vše";
+    btnAction.onclick=()=>{ta.focus();ta.select();};
+    setTimeout(()=>{ta.focus();ta.select();},50);
+  }else{
+    title.textContent="Vložit projekt do schránky ručně";
+    hint.textContent="Automatické čtení schránky se nezdařilo. Vložte sem projektový JSON (Ctrl+V) a klikněte na Načíst.";
+    btnAction.textContent="Načíst projekt";
+    btnAction.onclick=()=>{
+      try{loadProjectFromText(ta.value);status("Projekt načten ze schránky (verzí: "+versions.length+").");dlg.close();}
+      catch(e){status("Chyba: "+e.message,"err");}
+    };
+    setTimeout(()=>ta.focus(),50);
+  }
+  dlg.showModal();
 }
 
 /* ===== SLUČOVÁNÍ KURZŮ ===== */
@@ -2443,6 +2544,9 @@ document.getElementById("btnExportViewer").onclick=()=>{try{
 }catch(e){status("Chyba: "+e.message,"err");}};
 document.getElementById("btnSaveJson").onclick=saveJson;
 document.getElementById("btnLoadJson").onclick=()=>document.getElementById("fileJson").click();
+document.getElementById("btnClipCopy").onclick=copyProjectToClipboard;
+document.getElementById("btnClipPaste").onclick=pasteProjectFromClipboard;
+document.getElementById("btnClipClose").onclick=()=>document.getElementById("dlgClip").close();
 document.getElementById("fileJson").onchange=e=>{if(e.target.files[0])loadJson(e.target.files[0]);e.target.value="";};
 document.getElementById("btnMerge").onclick=()=>document.getElementById("fileMerge").click();
 document.getElementById("fileMerge").onchange=e=>{if(e.target.files[0])startMerge(e.target.files[0]);e.target.value="";};
@@ -2464,6 +2568,15 @@ document.addEventListener("keydown",e=>{
 });
 document.getElementById("btnModeEdit").onclick=()=>setMode("edit");
 document.getElementById("btnModePreview").onclick=()=>setMode("preview");
+
+/* Ctrl+Shift+O = načíst projekt ze schránky, Ctrl+Shift+S = vložit projekt do schránky */
+document.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&e.shiftKey){
+    const k=e.key.toLowerCase();
+    if(k==="o"){e.preventDefault();pasteProjectFromClipboard();}
+    else if(k==="s"){e.preventDefault();copyProjectToClipboard();}
+  }
+});
 
 selectCourse();
 setMode("edit");
