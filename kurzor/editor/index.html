@@ -5,37 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KURZor – editor kurzů pro Moodle</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
+<style id="pismo-roboto">
+/* Roboto z balíčku @gov-design-system-ce/fonts 4.7.3 (Design systém gov.cz), stahuje se jen při použití. */
+@font-face { font-family: Roboto; font-weight: 400; font-style: italic; font-display: auto; src: local('Roboto Italic'), local('Roboto-Italic'), url('https://cdn.jsdelivr.net/npm/@gov-design-system-ce/fonts@4.7.3/lib/roboto-italic-ext.woff2') format('woff2'); unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: Roboto; font-weight: 400; font-style: italic; font-display: auto; src: local('Roboto Italic'), local('Roboto-Italic'), url('https://cdn.jsdelivr.net/npm/@gov-design-system-ce/fonts@4.7.3/lib/roboto-italic.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: Roboto; font-weight: 400; font-style: normal; font-display: auto; src: local('Roboto'), local('Roboto-Regular'), url('https://cdn.jsdelivr.net/npm/@gov-design-system-ce/fonts@4.7.3/lib/roboto-regular-ext.woff2') format('woff2'); unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: Roboto; font-weight: 400; font-style: normal; font-display: auto; src: local('Roboto'), local('Roboto-Regular'), url('https://cdn.jsdelivr.net/npm/@gov-design-system-ce/fonts@4.7.3/lib/roboto-regular.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: Roboto; font-weight: 500; font-style: normal; font-display: auto; src: local('Roboto Medium'), local('Roboto-Medium'), url('https://cdn.jsdelivr.net/npm/@gov-design-system-ce/fonts@4.7.3/lib/roboto-medium-ext.woff2') format('woff2'); unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: Roboto; font-weight: 500; font-style: normal; font-display: auto; src: local('Roboto Medium'), local('Roboto-Medium'), url('https://cdn.jsdelivr.net/npm/@gov-design-system-ce/fonts@4.7.3/lib/roboto-medium.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: Roboto; font-weight: 700; font-style: normal; font-display: auto; src: local('Roboto-Bold'), local('Roboto-Bold'), url('https://cdn.jsdelivr.net/npm/@gov-design-system-ce/fonts@4.7.3/lib/roboto-bold-ext.woff2') format('woff2'); unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: Roboto; font-weight: 700; font-style: normal; font-display: auto; src: local('Roboto-Bold'), local('Roboto-Bold'), url('https://cdn.jsdelivr.net/npm/@gov-design-system-ce/fonts@4.7.3/lib/roboto-bold.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+</style>
 <style>
   :root {
-    --bg: #f4f2ec; --panel: #ffffff; --ink: #16202c; --muted: #5a6573;
-    --line: #d9dde3; --line-strong: #c2c8d0;
-    --accent: #185fa5; --accent-strong: #0c447c; --accent-soft: #e6f1fb;
-    --gold: #ba7517; --gold-soft: #faeeda;
-    --focus: #185fa5; --danger: #a32d2d; --ok: #0f6e56; --done: #0f6e56;
-    --ins: #d4fcbc; --del: #fdb8c0; --hl: #fffacd; --cmt: #cfe0ff; --sel: #dce8f6;
-    --t-page: #185fa5; --t-page-bg: #e6f1fb; --t-page-ink: #0c447c;
-    --t-file: #5f5e5a; --t-file-bg: #f1efe8; --t-file-ink: #444441;
-    --t-url: #0f6e56; --t-url-bg: #e1f5ee; --t-url-ink: #085041;
-    --t-label: #ba7517; --t-label-bg: #faeeda; --t-label-ink: #633806;
+    --bg: rgb(246,246,246); --panel: #fff; --ink: rgb(38,38,38); --muted: rgb(79,79,79);
+    --line: rgb(209,209,209); --line-strong: rgb(176,176,176);
+    --accent: rgb(0,70,155); --accent-strong: rgb(14,53,120); --accent-soft: rgb(226,238,248);
+    --gold: rgb(107,74,13); --gold-soft: rgb(255,246,225);
+    --on-accent: #fff;
+    --focus: rgb(0,123,255); --danger: rgb(181,8,23); --ok: rgb(42,107,45); --done: rgb(42,107,45);
+    --ins: rgb(226,246,227); --del: rgb(248,194,185); --hl: rgb(254,247,195); --cmt: rgb(226,238,248); --sel: rgb(206,227,244);
+    --t-page: rgb(0,70,155); --t-page-bg: rgb(226,238,248); --t-page-ink: rgb(16,38,87);
+    --t-file: rgb(93,93,93); --t-file-bg: rgb(231,231,231); --t-file-ink: rgb(69,69,69);
+    --t-url: rgb(46,125,50); --t-url-bg: rgb(226,246,227); --t-url-ink: rgb(32,71,36);
+    --t-label: rgb(175,122,0); --t-label-bg: rgb(254,240,208); --t-label-ink: rgb(74,52,3);
     --t-quiz: #534ab7; --t-quiz-bg: #eeedfe; --t-quiz-ink: #3c3489;
     --t-assign: #d85a30; --t-assign-bg: #faece7; --t-assign-ink: #993c1d;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-    --display: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --sans: Roboto, "Segoe UI", Arial, sans-serif;
+    --display: Roboto, "Segoe UI", Arial, sans-serif;
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
     --mono: ui-monospace, "SF Mono", Menlo, "Cascadia Code", Consolas, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #12181f; --panel: #1a222c; --ink: #e7ecf2; --muted: #9aa5b3;
-      --line: #2c3540; --line-strong: #3a4450;
-      --accent: #5b9bd8; --accent-strong: #85b7eb; --accent-soft: #16293c;
-      --gold: #e0a64e; --gold-soft: #2e2616;
-      --focus: #85b7eb; --danger: #e08585; --ok: #5dcaa5; --done: #5dcaa5;
-      --ins: #1f3a1f; --del: #3f1f24; --hl: #3a3520; --cmt: #1f2c44; --sel: #20303f;
-      --t-page: #85b7eb; --t-page-bg: #16293c; --t-page-ink: #b5d4f4;
-      --t-file: #b4b2a9; --t-file-bg: #26261f; --t-file-ink: #d3d1c7;
-      --t-url: #5dcaa5; --t-url-bg: #0f2620; --t-url-ink: #9fe1cb;
-      --t-label: #e0a64e; --t-label-bg: #2e2616; --t-label-ink: #fac775;
+      --bg: rgb(4,6,14); --panel: rgb(38,38,38); --ink: #fff; --muted: rgb(176,176,176);
+      --line: rgb(79,79,79); --line-strong: rgb(93,93,93);
+      --accent: rgb(158,200,233); --accent-strong: rgb(206,227,244); --accent-soft: rgb(12,24,56);
+      --gold: rgb(250,198,21); --gold-soft: rgb(67,46,6);
+      --on-accent: rgb(6,11,27); --focus: rgb(108,174,244); --danger: rgb(237,122,115); --ok: rgb(103,193,107); --done: rgb(103,193,107);
+      --ins: rgb(13,38,15); --del: rgb(74,3,26); --hl: rgb(67,46,6); --cmt: rgb(12,24,56); --sel: rgb(16,38,87);
+      --t-page: rgb(158,200,233); --t-page-bg: rgb(12,24,56); --t-page-ink: rgb(206,227,244);
+      --t-file: rgb(176,176,176); --t-file-bg: rgb(59,59,59); --t-file-ink: rgb(231,231,231);
+      --t-url: rgb(103,193,107); --t-url-bg: rgb(13,38,15); --t-url-ink: rgb(199,235,201);
+      --t-label: rgb(250,198,21); --t-label-bg: rgb(67,46,6); --t-label-ink: rgb(254,237,138);
       --t-quiz: #afa9ec; --t-quiz-bg: #211d3a; --t-quiz-ink: #cecbf6;
       --t-assign: #f0997b; --t-assign-bg: #2e1812; --t-assign-ink: #f5c4b3;
     }
@@ -46,14 +58,14 @@
   h1,h2,h3,h4 { font-family: var(--display); line-height: 1.18; letter-spacing: -0.01em; }
   a { color: var(--accent); }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
-  .skip { position: absolute; left: -999px; top: 0; background: var(--accent); color: #fff; padding: .5rem 1rem; z-index: 20; }
+  .skip { position: absolute; left: -999px; top: 0; background: var(--accent); color: var(--on-accent); padding: .5rem 1rem; z-index: 20; }
   .skip:focus { left: 0; }
   button { font-family: var(--sans); font-size: .9rem; font-weight: 500;
     background: var(--panel); color: var(--ink); border: 1px solid var(--line-strong);
     border-radius: 7px; padding: .42rem .8rem; cursor: pointer; transition: background .12s, border-color .12s; }
   button:hover { border-color: var(--accent); background: var(--sel); }
   button:active { transform: translateY(1px); }
-  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
   button.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
   button.danger { color: var(--danger); border-color: var(--line-strong); }
   button.danger:hover { border-color: var(--danger); background: transparent; }
@@ -71,11 +83,11 @@
   .modeswitch { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
   .mode-btn { border: none; border-radius: 0; background: var(--panel); padding: .4rem .9rem; font-weight: 600; }
   .mode-btn + .mode-btn { border-left: 1px solid var(--line-strong); }
-  .mode-btn[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .mode-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
   .mode-btn:hover { background: var(--sel); }
   .mode-btn[aria-pressed="true"]:hover { background: var(--accent-strong); }
   .viewedit { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; margin-bottom: 1rem; }
-  .viewedit .mode-btn.on { background: var(--accent); color: #fff; }
+  .viewedit .mode-btn.on { background: var(--accent); color: var(--on-accent); }
   .viewedit .mode-btn { padding: .35rem .8rem; }
   .noterow { display: flex; gap: .5rem; align-items: center; margin: .35rem 0; }
   .noterow input[type=text] { flex: 1; }
@@ -1828,13 +1840,24 @@ function buildViewer(onlyDone){
 <html lang="${escXml(course.lang)}">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${escXml(course.name)}</title>
+<style id="pismo-roboto">
+/* Roboto z balíčku @gov-design-system-ce/fonts 4.7.3 (Design systém gov.cz), stahuje se jen při použití. */
+@font-face { font-family: Roboto; font-weight: 400; font-style: italic; font-display: auto; src: local('Roboto Italic'), local('Roboto-Italic'), url('https://cdn.jsdelivr.net/npm/@gov-design-system-ce/fonts@4.7.3/lib/roboto-italic-ext.woff2') format('woff2'); unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: Roboto; font-weight: 400; font-style: italic; font-display: auto; src: local('Roboto Italic'), local('Roboto-Italic'), url('https://cdn.jsdelivr.net/npm/@gov-design-system-ce/fonts@4.7.3/lib/roboto-italic.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: Roboto; font-weight: 400; font-style: normal; font-display: auto; src: local('Roboto'), local('Roboto-Regular'), url('https://cdn.jsdelivr.net/npm/@gov-design-system-ce/fonts@4.7.3/lib/roboto-regular-ext.woff2') format('woff2'); unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: Roboto; font-weight: 400; font-style: normal; font-display: auto; src: local('Roboto'), local('Roboto-Regular'), url('https://cdn.jsdelivr.net/npm/@gov-design-system-ce/fonts@4.7.3/lib/roboto-regular.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: Roboto; font-weight: 500; font-style: normal; font-display: auto; src: local('Roboto Medium'), local('Roboto-Medium'), url('https://cdn.jsdelivr.net/npm/@gov-design-system-ce/fonts@4.7.3/lib/roboto-medium-ext.woff2') format('woff2'); unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: Roboto; font-weight: 500; font-style: normal; font-display: auto; src: local('Roboto Medium'), local('Roboto-Medium'), url('https://cdn.jsdelivr.net/npm/@gov-design-system-ce/fonts@4.7.3/lib/roboto-medium.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: Roboto; font-weight: 700; font-style: normal; font-display: auto; src: local('Roboto-Bold'), local('Roboto-Bold'), url('https://cdn.jsdelivr.net/npm/@gov-design-system-ce/fonts@4.7.3/lib/roboto-bold-ext.woff2') format('woff2'); unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: Roboto; font-weight: 700; font-style: normal; font-display: auto; src: local('Roboto-Bold'), local('Roboto-Bold'), url('https://cdn.jsdelivr.net/npm/@gov-design-system-ce/fonts@4.7.3/lib/roboto-bold.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+</style>
 <style>
-:root{--bg:#f4f2ec;--panel:#fff;--ink:#16202c;--muted:#5a6573;--line:#d9dde3;--line-strong:#c2c8d0;--accent:#185fa5;--accent-strong:#0c447c;--soft:#e6f1fb;--gold:#ba7517;--focus:#185fa5;--ins:#d4fcbc;--del:#fdb8c0;--hl:#fffacd;--cmt:#cfe0ff;--sel:#dce8f6;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--display:"Avenir Next","Segoe UI",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--t-page:#185fa5;--t-page-bg:#e6f1fb;--t-page-ink:#0c447c;--t-file:#5f5e5a;--t-file-bg:#f1efe8;--t-file-ink:#444441;--t-url:#0f6e56;--t-url-bg:#e1f5ee;--t-url-ink:#085041;--t-label:#ba7517;--t-label-bg:#faeeda;--t-label-ink:#633806;--t-quiz:#534ab7;--t-quiz-bg:#eeedfe;--t-quiz-ink:#3c3489;--t-assign:#d85a30;--t-assign-bg:#faece7;--t-assign-ink:#993c1d;}
-@media(prefers-color-scheme:dark){:root{--bg:#12181f;--panel:#1a222c;--ink:#e7ecf2;--muted:#9aa5b3;--line:#2c3540;--line-strong:#3a4450;--accent:#5b9bd8;--accent-strong:#85b7eb;--soft:#16293c;--gold:#e0a64e;--focus:#85b7eb;--ins:#1f3a1f;--del:#3f1f24;--hl:#3a3520;--cmt:#1f2c44;--sel:#20303f;--t-page:#85b7eb;--t-page-bg:#16293c;--t-page-ink:#b5d4f4;--t-file:#b4b2a9;--t-file-bg:#26261f;--t-file-ink:#d3d1c7;--t-url:#5dcaa5;--t-url-bg:#0f2620;--t-url-ink:#9fe1cb;--t-label:#e0a64e;--t-label-bg:#2e2616;--t-label-ink:#fac775;--t-quiz:#afa9ec;--t-quiz-bg:#211d3a;--t-quiz-ink:#cecbf6;--t-assign:#f0997b;--t-assign-bg:#2e1812;--t-assign-ink:#f5c4b3;}}
+:root{--bg:rgb(246,246,246);--panel:#fff;--ink:rgb(38,38,38);--muted:rgb(79,79,79);--line:rgb(209,209,209);--line-strong:rgb(176,176,176);--accent:rgb(0,70,155);--accent-strong:rgb(14,53,120);--soft:rgb(226,238,248);--gold:rgb(107,74,13);--on-accent:#fff;--focus:rgb(0,123,255);--ins:rgb(226,246,227);--del:rgb(248,194,185);--hl:rgb(254,247,195);--cmt:rgb(226,238,248);--sel:rgb(206,227,244);--sans:Roboto, "Segoe UI", Arial, sans-serif;--display:Roboto, "Segoe UI", Arial, sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--t-page:rgb(0,70,155);--t-page-bg:rgb(226,238,248);--t-page-ink:rgb(16,38,87);--t-file:rgb(93,93,93);--t-file-bg:rgb(231,231,231);--t-file-ink:rgb(69,69,69);--t-url:rgb(46,125,50);--t-url-bg:rgb(226,246,227);--t-url-ink:rgb(32,71,36);--t-label:rgb(175,122,0);--t-label-bg:rgb(254,240,208);--t-label-ink:rgb(74,52,3);--t-quiz:#534ab7;--t-quiz-bg:#eeedfe;--t-quiz-ink:#3c3489;--t-assign:#d85a30;--t-assign-bg:#faece7;--t-assign-ink:#993c1d;}
+@media(prefers-color-scheme:dark){:root{--bg:rgb(4,6,14);--panel:rgb(38,38,38);--ink:#fff;--muted:rgb(176,176,176);--line:rgb(79,79,79);--line-strong:rgb(93,93,93);--accent:rgb(158,200,233);--accent-strong:rgb(206,227,244);--soft:rgb(12,24,56);--gold:rgb(250,198,21);--on-accent:rgb(6,11,27);--focus:rgb(108,174,244);--ins:rgb(13,38,15);--del:rgb(74,3,26);--hl:rgb(67,46,6);--cmt:rgb(12,24,56);--sel:rgb(16,38,87);--t-page:rgb(158,200,233);--t-page-bg:rgb(12,24,56);--t-page-ink:rgb(206,227,244);--t-file:rgb(176,176,176);--t-file-bg:rgb(59,59,59);--t-file-ink:rgb(231,231,231);--t-url:rgb(103,193,107);--t-url-bg:rgb(13,38,15);--t-url-ink:rgb(199,235,201);--t-label:rgb(250,198,21);--t-label-bg:rgb(67,46,6);--t-label-ink:rgb(254,237,138);--t-quiz:#afa9ec;--t-quiz-bg:#211d3a;--t-quiz-ink:#cecbf6;--t-assign:#f0997b;--t-assign-bg:#2e1812;--t-assign-ink:#f5c4b3;}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{font-family:var(--display);line-height:1.18;letter-spacing:-.01em;font-weight:500}
 a{color:var(--accent)}:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
-.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:#fff;padding:.5rem 1rem;z-index:10}.skip:focus{left:0}
+.skip{position:absolute;left:-999px;top:0;background:var(--accent);color: var(--on-accent);padding:.5rem 1rem;z-index:10}.skip:focus{left:0}
 .top{background:var(--panel);border-bottom:1px solid var(--line);padding:.8rem 1.1rem}.top h1{font-size:1.35rem;margin:0;display:flex;align-items:baseline;gap:1px}.top h1 .wm-or{color:var(--accent)}.top h1 .wm-cur{display:inline-block;width:3px;height:1em;background:var(--accent);margin-left:3px;transform:translateY(2px)}
 .layout{display:grid;grid-template-columns:310px 1fr;gap:0;min-height:calc(100vh - 96px)}
 @media(max-width:800px){.layout{grid-template-columns:1fr}}
@@ -1860,7 +1883,7 @@ a{color:var(--accent)}:focus-visible{outline:3px solid var(--focus);outline-offs
 ins{background:var(--ins);text-decoration:none}del{background:var(--del)}mark{background:var(--hl);color:#16202c}
 .cmt{background:var(--cmt);border-radius:4px;padding:0 .3rem;font-style:italic}
 .q{margin:.8rem 0;padding:.7rem .9rem;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
-.dlbtn{display:inline-block;margin-top:.5rem;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:7px;padding:.45rem .8rem;cursor:pointer;font-family:var(--sans);font-weight:500;text-decoration:none}
+.dlbtn{display:inline-block;margin-top:.5rem;background:var(--accent);color: var(--on-accent);border:1px solid var(--accent);border-radius:7px;padding:.45rem .8rem;cursor:pointer;font-family:var(--sans);font-weight:500;text-decoration:none}
 .dlbtn:hover{background:var(--accent-strong)}
 .rolebar{margin-top:.5rem;font-family:var(--sans);font-size:.85rem;display:flex;align-items:center;gap:.4rem}
 .rolebar select{font-family:var(--sans);font-size:.85rem;padding:.3rem .5rem;border:1px solid var(--line-strong);border-radius:7px;background:var(--panel);color:var(--ink)}
@@ -1871,7 +1894,7 @@ ins{background:var(--ins);text-decoration:none}del{background:var(--del)}mark{ba
 .tracker .statebtns{display:flex;gap:.4rem;flex-wrap:wrap}
 .statebtn{border:1px solid var(--line-strong);border-radius:7px;padding:.35rem .7rem;background:var(--panel);color:var(--ink);cursor:pointer;font-family:var(--sans)}
 .statebtn:hover{background:var(--sel)}
-.statebtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.statebtn.on{background:var(--accent);color: var(--on-accent);border-color:var(--accent)}
 .rolebar button{font-family:var(--sans);font-size:.85rem;padding:.3rem .6rem;border:1px solid var(--line-strong);border-radius:7px;background:var(--panel);color:var(--ink);cursor:pointer}
 .rolebar button:hover{background:var(--sel)}
 #myNote{width:100%;font-family:var(--mono);font-size:.9rem;padding:.5rem;border:1px solid var(--line-strong);border-radius:7px;background:var(--panel);color:var(--ink)}
@@ -2070,7 +2093,7 @@ function viewerRuntime(){
     if(!canSee(it)){showCourse();return;}
     var m=document.getElementById("main");
     var h='<p><span class="tag" style="--ity-bg:var(--t-'+it.type+'-bg);--ity-ink:var(--t-'+it.type+'-ink)">'+TYPEIC[it.type]+' '+TYPETAG[it.type]+'</span>'+(it.audience==="instructor"?' <span class="tag" style="--ity-bg:var(--t-label-bg);--ity-ink:var(--t-label-ink)">🔒 jen pro vyučující</span>':'')+'</p><h2>'+escHtml(it.name||"")+"</h2>";
-    if(["page","label","assign","url","quiz"].indexOf(it.type)>-1)h+='<p><button class="dlbtn" id="presentBtn" style="background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:6px;padding:.4rem .75rem;cursor:pointer;font-family:-apple-system,system-ui,sans-serif">⛶ Prezentovat na celou obrazovku</button></p>';
+    if(["page","label","assign","url","quiz"].indexOf(it.type)>-1)h+='<p><button class="dlbtn" id="presentBtn" style="background:var(--accent);color: var(--on-accent);border:1px solid var(--accent);border-radius:6px;padding:.4rem .75rem;cursor:pointer;font-family:var(--sans)">⛶ Prezentovat na celou obrazovku</button></p>';
     if(it.type==="page"||it.type==="label")h+='<div class="card">'+mdToHtml(it.content||"")+"</div>";
     if(it.type==="url"){if(it.intro)h+='<div class="card">'+mdToHtml(it.intro)+"</div>";h+='<p><a href="'+escAttr(it.url)+'" target="_blank" rel="noopener">'+escHtml(it.url)+"</a></p>";}
     if(it.type==="file"){
@@ -2100,7 +2123,7 @@ function viewerRuntime(){
         h+="</li>";
       });
       h+='</ol></form>';
-      h+='<p><button id="quizEval" style="background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:6px;padding:.45rem .8rem;cursor:pointer;font-family:-apple-system,system-ui,sans-serif">Vyhodnotit test</button> <button id="quizReset" style="border-radius:6px;padding:.45rem .8rem;cursor:pointer;font-family:-apple-system,system-ui,sans-serif">Vymazat</button></p>';
+      h+='<p><button id="quizEval" style="background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);border-radius:6px;padding:.45rem .8rem;cursor:pointer;font-family:var(--sans)">Vyhodnotit test</button> <button id="quizReset" style="border-radius:6px;padding:.45rem .8rem;cursor:pointer;font-family:var(--sans)">Vymazat</button></p>';
       h+='<div id="quizScore" class="card" style="display:none" aria-live="polite"></div>';
     }
     if(it.note)h+='<div class="card"><h3>Poznámka</h3>'+mdToHtml(it.note)+"</div>";
